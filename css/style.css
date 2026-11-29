@@ -397,7 +397,13 @@ main { padding-top: var(--header-h); }
           mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 85%, transparent 100%);
 }
 .sky-section > :not(.sky-layer) { position: relative; z-index: 1; }
-.cirrus { position: absolute; max-width: none; height: auto; user-select: none; }
+.cirrus { position: absolute; display: block; max-width: none; height: auto; user-select: none; pointer-events: none;
+  background: center / contain no-repeat; }
+.cirrus--wisp { aspect-ratio: 900 / 540; }
+.cirrus--streaks { aspect-ratio: 1400 / 729; }
+/* Decorative clouds are CSS backgrounds (not <img>), loaded only as their section nears the screen */
+.sky-layer.is-near .cirrus--wisp { background-image: url("../assets/images/cirrus-wisp.webp"); }
+.sky-layer.is-near .cirrus--streaks { background-image: url("../assets/images/cirrus-streaks.webp"); }
 
 .acc { background: radial-gradient(ellipse 60% 50% at 22% 18%, #13305a 0%, rgba(14,36,66,0) 70%), radial-gradient(ellipse 55% 45% at 85% 90%, #112b50 0%, rgba(14,36,66,0) 70%), var(--navy); }
 /* The cloud story down the home page: scattered strands here, thickening through Food & Drinks

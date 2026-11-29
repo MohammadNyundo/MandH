@@ -146,6 +146,21 @@
     });
   }
 
+  /* ---------- Decorative cirrus clouds: load their images only near the viewport ---------- */
+  var skyLayers = document.querySelectorAll(".sky-layer");
+  if (skyLayers.length) {
+    if ("IntersectionObserver" in window) {
+      var skyIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add("is-near"); skyIO.unobserve(en.target); }
+        });
+      }, { rootMargin: "400px 0px" });
+      skyLayers.forEach(function (el) { skyIO.observe(el); });
+    } else {
+      skyLayers.forEach(function (el) { el.classList.add("is-near"); });
+    }
+  }
+
   /* ---------- Shared submit helper ---------- */
   function send(subject, fields, statusEl, onDone) {
     var lines = Object.keys(fields).map(function (k) { return k + ": " + fields[k]; });
