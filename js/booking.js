@@ -8,7 +8,8 @@
  *  3. STATUS   — works out "Occupied / Vacant" for each unit from the reservations.
  *  4. BOOKING  — the 3-step modal: Details → Payment → Reserve.
  *
- * PRIVACY: customer search shows names and ID numbers of past guests. Once this is
+ * PRIVACY: ID/passport numbers are NOT collected online; the hotel takes them at check-in.
+ * Customer search only shows names and phones saved earlier in this same browser. Once this is
  * backed by a real database, put it behind a staff login — never expose it publicly.
  */
 (function () {
@@ -52,8 +53,8 @@
     getCustomers: function () { return readList(KEYS.customers); },
     saveCustomer: function (c) {
       var l = readList(KEYS.customers);
-      var key = c.idNumber.toLowerCase();
-      var i = l.findIndex(function (x) { return (x.idNumber || "").toLowerCase() === key; });
+      var key = (c.phone || "").replace(/[\s-]/g, "");
+      var i = l.findIndex(function (x) { return (x.phone || "").replace(/[\s-]/g, "") === key; });
       if (i >= 0) l[i] = c; else l.push(c);
       return writeList(KEYS.customers, l);
     }
@@ -79,7 +80,6 @@
     return CONFIG.currency + v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
   }
   function overlaps(aStart, aEnd, bStart, bEnd) { return aStart < bEnd && aEnd > bStart; }
-  function maskId(id) { return id.length <= 4 ? id : "•••• " + id.slice(-4); }
   function newRef() {
     var t = todayISO().replace(/-/g, "").slice(2);
     var r = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -165,8 +165,7 @@
     function need(name, msg) { if (!f[name].value.trim()) { setError(name, msg); ok = false; } else setError(name, ""); }
     if (s === 0) {
       var name = f.clientName.value.trim();
-      if (name.length < 2) { setError("clientName", "Enter the client's full name."); ok = false; } else setError("clientName", "");
-      need("idNumber", "Enter an ID or passport number.");
+      if (name.length < 2) { setError("clientName", "Please enter your full name."); ok = false; } else setError("clientName", "");
       var phone = f.phone.value.replace(/[\s-]/g, "");
       if (!/^\+?\d{9,15}$/.test(phone)) { setError("phone", "Enter a valid phone number, e.g. +254 712 345 678."); ok = false; } else setError("phone", "");
       var em = f.email.value.trim();
@@ -196,9 +195,8 @@
   function fillReview() {
     var n = nightsBetween(f.checkIn.value, f.checkOut.value), p = priceFor(unit.rate, n);
     var rows = [
-      ["Unit", unit.name],
-      ["Client", f.clientName.value.trim()],
-      ["ID / Passport", f.idNumber.value.trim()],
+      ["Room", unit.name],
+      ["Name", f.clientName.value.trim()],
       ["Phone", f.phone.value.trim()],
       ["Email", f.email.value.trim() || "—"],
       ["Guests", f.guests.value],
@@ -247,7 +245,7 @@
     var n = nightsBetween(f.checkIn.value, f.checkOut.value), p = priceFor(unit.rate, n);
     var res = {
       ref: newRef(), unitId: unitId, unitName: unit.name,
-      clientName: f.clientName.value.trim(), idNumber: f.idNumber.value.trim(), phone: f.phone.value.trim(),
+      clientName: f.clientName.value.trim(), phone: f.phone.value.trim(),
       email: f.email.value.trim(),
       guests: +f.guests.value, checkIn: f.checkIn.value, checkOut: f.checkOut.value, nights: n,
       rate: unit.rate, subtotal: +p.subtotal.toFixed(2), vat: +p.vat.toFixed(2), total: +p.total.toFixed(2),
@@ -271,7 +269,6 @@
       "Nights": n,
       "Guests": res.guests,
       "Guest name": res.clientName,
-      "ID / Passport": res.idNumber,
       "Phone": res.phone,
       "Email": res.email || "(not given)",
       "Payment method": res.payment,
@@ -291,7 +288,7 @@
     }).then(function (r) {
       if (!r.ok) throw new Error("status " + r.status);
       STORE.addReservation(res);
-      STORE.saveCustomer({ name: res.clientName, idNumber: res.idNumber, phone: res.phone });
+      STORE.saveCustomer({ name: res.clientName, phone: res.phone, email: res.email });
       dlg.querySelector("[data-done-ref]").textContent = res.ref;
       dlg.querySelector("[data-done-text]").textContent =
         "We've received your request for the " + res.unitName + ", " + niceDate(res.checkIn) + " to " + niceDate(res.checkOut) +
@@ -351,10 +348,10 @@
   var matches = [], activeIdx = -1;
   function hideSuggest() { list.hidden = true; list.innerHTML = ""; nameInput.setAttribute("aria-expanded", "false"); activeIdx = -1; }
   function pick(c) {
-    nameInput.value = c.name; f.idNumber.value = c.idNumber; f.phone.value = c.phone;
-    setError("clientName", ""); setError("idNumber", ""); setError("phone", "");
+    nameInput.value = c.name; f.phone.value = c.phone; if (c.email) f.email.value = c.email;
+    setError("clientName", ""); setError("phone", "");
     hideSuggest();
-    dlg.querySelector("[data-customer-note]").textContent = "Returning guest: details filled in.";
+    dlg.querySelector("[data-customer-note]").textContent = "Welcome back! We've filled in your details.";
   }
   nameInput.addEventListener("input", function () {
     dlg.querySelector("[data-customer-note]").textContent = "";
@@ -362,16 +359,12 @@
     if (q.length < 2) { hideSuggest(); return; }
     matches = STORE.getCustomers().filter(function (c) { return c.name.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
     list.innerHTML = "";
-    if (!matches.length) {
-      var li = document.createElement("li"); li.className = "bk-suggest-empty"; li.setAttribute("role", "presentation");
-      li.textContent = "No existing customer found, new client.";
-      list.appendChild(li);
-    }
+    if (!matches.length) { hideSuggest(); return; }
     matches.forEach(function (c, i) {
       var li = document.createElement("li");
       li.id = "bk-opt-" + i; li.setAttribute("role", "option");
       var strong = document.createElement("strong"); strong.textContent = c.name;
-      var small = document.createElement("span"); small.textContent = "ID " + maskId(c.idNumber) + " · " + c.phone;
+      var small = document.createElement("span"); small.textContent = c.phone;
       li.appendChild(strong); li.appendChild(small);
       li.addEventListener("mousedown", function (ev) { ev.preventDefault(); pick(c); });
       list.appendChild(li);

@@ -198,32 +198,27 @@
     <header class="bk-head">
       <div>
         <p class="bk-eyebrow">Book <span data-unit-name>Unit</span> · <span data-unit-rate></span> / night</p>
-        <h2 id="bk-title">New reservation</h2>
+        <h2 id="bk-title">Book your stay</h2>
       </div>
       <button class="bk-x" type="button" data-close aria-label="Close booking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <ol class="bk-progress">
       <li class="current" aria-current="step"><span>1</span>Details</li>
       <li><span>2</span>Payment</li>
-      <li><span>3</span>Reserve</li>
+      <li><span>3</span>Review</li>
     </ol>
 
     <div class="bk-body">
       <!-- STEP 1: DETAILS -->
       <fieldset class="bk-step active">
-        <legend class="visually-hidden">Client and stay details</legend>
+        <legend class="visually-hidden">Your details and dates</legend>
         <div class="bk-field bk-field--full bk-combo">
-          <label for="bk-name">Client Name <abbr title="required">*</abbr></label>
-          <input id="bk-name" name="clientName" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bk-suggest" aria-describedby="bk-name-hint bk-name-err">
-          <p class="bk-hint" id="bk-name-hint">Start typing client name (min. 2 characters) to search existing customers</p>
+          <label for="bk-name">Your full name <abbr title="required">*</abbr></label>
+          <input id="bk-name" name="clientName" type="text" autocomplete="name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bk-suggest" aria-describedby="bk-name-hint bk-name-err">
+          <p class="bk-hint" id="bk-name-hint">As on your ID or passport, which you'll show at check-in.</p>
           <ul class="bk-suggest" id="bk-suggest" role="listbox" hidden></ul>
           <p class="bk-ok" data-customer-note aria-live="polite"></p>
           <p class="bk-err" id="bk-name-err" data-error-for="clientName" aria-live="polite"></p>
-        </div>
-        <div class="bk-field">
-          <label for="bk-id">ID/Passport Number <abbr title="required">*</abbr></label>
-          <input id="bk-id" name="idNumber" type="text" autocomplete="off" aria-describedby="bk-id-err">
-          <p class="bk-err" id="bk-id-err" data-error-for="idNumber" aria-live="polite"></p>
         </div>
         <div class="bk-field">
           <label for="bk-phone">Phone Number <abbr title="required">*</abbr></label>
@@ -261,9 +256,9 @@
       <fieldset class="bk-step" hidden>
         <legend class="visually-hidden">Payment</legend>
         <div class="bk-field">
-          <label for="bk-pay">Payment Mode <abbr title="required">*</abbr></label>
+          <label for="bk-pay">How would you like to pay? <abbr title="required">*</abbr></label>
           <select id="bk-pay" name="payment" aria-describedby="bk-pay-err">
-            <option value="">Select payment method</option>
+            <option value="">Choose a payment method</option>
           </select>
           <p class="bk-err" id="bk-pay-err" data-error-for="payment" aria-live="polite"></p>
         </div>
@@ -282,7 +277,7 @@
 
       <!-- STEP 3: RESERVE (review) -->
       <section class="bk-step" hidden aria-label="Review and reserve">
-        <p class="bk-review-intro">Check the details below, then reserve.</p>
+        <p class="bk-review-intro">Check your details, then send your request. We'll call or WhatsApp you to confirm.</p>
         <dl class="bk-review"></dl>
         <div class="bk-review-total"><span>Total Amount</span><strong data-review-total></strong></div>
         <p class="bk-err" data-send-error aria-live="assertive"></p>
@@ -302,7 +297,7 @@
     <footer class="bk-foot">
       <button class="bk-btn bk-btn--ghost bk-back" type="button" hidden>Back</button>
       <button class="bk-btn bk-btn--primary bk-next" type="button">Continue</button>
-      <button class="bk-btn bk-btn--primary bk-reserve" type="submit" hidden>Reserve</button>
+      <button class="bk-btn bk-btn--primary bk-reserve" type="submit" hidden>Send request</button>
     </footer>
   </form>
 </dialog>
