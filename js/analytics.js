@@ -7,7 +7,7 @@
  */
 (function () {
   "use strict";
-  var GA4_ID = "";
+  var GA4_ID = "G-M68KKVGNR7";
   var CLARITY_ID = "";
 
   if (!/(^|\.)mandhboutiquehotel\.com$/.test(location.hostname)) return;
@@ -24,6 +24,26 @@
     window.gtag("js", new Date());
     window.gtag("config", GA4_ID);
     load("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA4_ID));
+  }
+
+  /* Key actions, sent to GA4 as named events (mark them as Key events in GA4 Admin):
+     book_click      any Book Now / Book button
+     contact_click   phone, email or WhatsApp link (method = phone | email | whatsapp)
+     directions_click  Google Maps directions link
+     booking_request is sent by js/booking.js when a request reaches the hotel. */
+  if (GA4_ID) {
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest ? e.target.closest("a, button") : null;
+      if (!el || !window.gtag) return;
+      var href = el.getAttribute("href") || "";
+      var label = (el.textContent || "").trim().slice(0, 60);
+      if (/^tel:/i.test(href)) window.gtag("event", "contact_click", { method: "phone", link_text: label });
+      else if (/^mailto:/i.test(href)) window.gtag("event", "contact_click", { method: "email", link_text: label });
+      else if (/wa\.me|whatsapp\.com/i.test(href)) window.gtag("event", "contact_click", { method: "whatsapp", link_text: label });
+      else if (/google\.[a-z.]+\/maps/i.test(href)) window.gtag("event", "directions_click", { link_text: label });
+      else if (el.hasAttribute("data-book") || /book now/i.test(label) || /accommodation(\.html)?$/i.test(href) && /book/i.test(label))
+        window.gtag("event", "book_click", { link_text: label, page: location.pathname });
+    }, true);
   }
 
   if (CLARITY_ID) {
