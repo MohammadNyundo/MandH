@@ -6,7 +6,7 @@
   // If FORM_ENDPOINT is empty, forms open the visitor's email app (mailto).
   // To receive submissions directly, create a free form at formspree.io (or similar)
   // and paste its URL here, e.g. "https://formspree.io/f/xxxxxxx".
-  var FORM_ENDPOINT = "";
+  var FORM_ENDPOINT = "https://formspree.io/f/xkjreznv";
   var HOTEL_EMAIL = "mandhboutiquehotel@gmail.com";
 
   /* ---------- Home hero video (phones only) ----------

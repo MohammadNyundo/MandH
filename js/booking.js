@@ -2,11 +2,9 @@
  *
  * HOW THIS IS ORGANISED
  *  1. CONFIG   — prices, VAT, payment methods, the units themselves.
- *  2. STORE    — where reservations and customers are saved.
- *                Right now this is the browser's localStorage, so data stays on
- *                the device that made the booking. To connect the web app, replace
- *                the four STORE functions with calls to your API; nothing else
- *                in this file needs to change.
+ *  2. STORE    — a copy of requests kept in the visitor's own browser (localStorage),
+ *                used only to warn them about overlapping dates. The hotel receives
+ *                every request by email through Formspree (CONFIG.formEndpoint).
  *  3. STATUS   — works out "Occupied / Vacant" for each unit from the reservations.
  *  4. BOOKING  — the 3-step modal: Details → Payment → Reserve.
  *
@@ -21,7 +19,11 @@
     currency: "$",
     vatRate: 0.16,        // Kenya VAT 16%
     vatInclusive: false,  // false = VAT is added on top of the nightly rate
-    paymentModes: ["M-Pesa", "Cash", "Card", "Bank transfer"]
+    paymentModes: ["M-Pesa", "Cash", "Card", "Bank transfer"],
+    // Every booking request is emailed to the hotel through this Formspree form.
+    formEndpoint: "https://formspree.io/f/xkjreznv",
+    hotelPhone: "+254 110 766 432",
+    hotelEmail: "mandhboutiquehotel@gmail.com"
   };
 
   // One entry per bookable unit. `id` is what gets saved with each reservation.
@@ -167,6 +169,8 @@
       need("idNumber", "Enter an ID or passport number.");
       var phone = f.phone.value.replace(/[\s-]/g, "");
       if (!/^\+?\d{9,15}$/.test(phone)) { setError("phone", "Enter a valid phone number, e.g. +254 712 345 678."); ok = false; } else setError("phone", "");
+      var em = f.email.value.trim();
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setError("email", "Enter a valid email, or leave it empty."); ok = false; } else setError("email", "");
       var g = +f.guests.value;
       if (!g || g < 1 || g > unit.maxGuests) { setError("guests", "This unit sleeps up to " + unit.maxGuests + "."); ok = false; } else setError("guests", "");
       var today = todayISO();
@@ -196,6 +200,7 @@
       ["Client", f.clientName.value.trim()],
       ["ID / Passport", f.idNumber.value.trim()],
       ["Phone", f.phone.value.trim()],
+      ["Email", f.email.value.trim() || "—"],
       ["Guests", f.guests.value],
       ["Check-in", niceDate(f.checkIn.value)],
       ["Check-out", niceDate(f.checkOut.value)],
@@ -243,21 +248,66 @@
     var res = {
       ref: newRef(), unitId: unitId, unitName: unit.name,
       clientName: f.clientName.value.trim(), idNumber: f.idNumber.value.trim(), phone: f.phone.value.trim(),
+      email: f.email.value.trim(),
       guests: +f.guests.value, checkIn: f.checkIn.value, checkOut: f.checkOut.value, nights: n,
       rate: unit.rate, subtotal: +p.subtotal.toFixed(2), vat: +p.vat.toFixed(2), total: +p.total.toFixed(2),
       vatRate: CONFIG.vatRate, vatInclusive: CONFIG.vatInclusive,
       payment: f.payment.value, reference: f.reference.value.trim(),
       createdAt: new Date().toISOString()
     };
-    var saved = STORE.addReservation(res);
-    STORE.saveCustomer({ name: res.clientName, idNumber: res.idNumber, phone: res.phone });
-    dlg.querySelector("[data-done-ref]").textContent = res.ref;
-    dlg.querySelector("[data-done-text]").textContent =
-      res.unitName + " is reserved for " + res.clientName + ", " + niceDate(res.checkIn) + " to " + niceDate(res.checkOut) +
-      " (" + n + (n === 1 ? " night" : " nights") + "). Total " + money(res.total) + " by " + res.payment + ".";
-    dlg.querySelector("[data-done-warning]").hidden = saved;
-    showStep(3);
-    dlg.querySelector(".bk-done-close").focus();
+
+    var errEl = dlg.querySelector("[data-send-error]");
+    errEl.textContent = "";
+    reserveBtn.disabled = true;
+    var label = reserveBtn.textContent;
+    reserveBtn.textContent = "Sending…";
+
+    var mail = {
+      _subject: "Booking request " + res.ref + ": " + res.unitName + ", " + niceDate(res.checkIn) + " to " + niceDate(res.checkOut),
+      "Reference": res.ref,
+      "Room": res.unitName,
+      "Check-in": niceDate(res.checkIn),
+      "Check-out": niceDate(res.checkOut),
+      "Nights": n,
+      "Guests": res.guests,
+      "Guest name": res.clientName,
+      "ID / Passport": res.idNumber,
+      "Phone": res.phone,
+      "Email": res.email || "(not given)",
+      "Payment method": res.payment,
+      "Transaction reference": res.reference || "(none)",
+      "Room charges": money(res.rate) + " x " + n + " = " + money(res.rate * n),
+      "VAT": money(res.vat),
+      "Total": money(res.total),
+      "Sent from": location.href
+    };
+    if (res.email) mail._replyto = res.email;
+    if (f._gotcha && f._gotcha.value) mail._gotcha = f._gotcha.value;
+
+    fetch(CONFIG.formEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(mail)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("status " + r.status);
+      STORE.addReservation(res);
+      STORE.saveCustomer({ name: res.clientName, idNumber: res.idNumber, phone: res.phone });
+      dlg.querySelector("[data-done-ref]").textContent = res.ref;
+      dlg.querySelector("[data-done-text]").textContent =
+        "We've received your request for the " + res.unitName + ", " + niceDate(res.checkIn) + " to " + niceDate(res.checkOut) +
+        " (" + n + (n === 1 ? " night" : " nights") + "), total " + money(res.total) + " by " + res.payment +
+        ". We'll contact you on " + res.phone + " shortly to confirm your stay.";
+      dlg.querySelector("[data-done-warning]").hidden = false;
+      if (window.gtag) window.gtag("event", "booking_request", { room: res.unitName, nights: n, value: res.total, currency: "USD" });
+      showStep(3);
+      dlg.querySelector(".bk-done-close").focus();
+    }).catch(function () {
+      errEl.textContent = "Sorry, your request couldn't be sent. Please try again, or call or WhatsApp us on " +
+        CONFIG.hotelPhone + " or email " + CONFIG.hotelEmail + ".";
+    }).then(function () {
+      reserveBtn.disabled = false;
+      reserveBtn.textContent = label;
+    });
   });
 
   function openBooking(id, trigger) {

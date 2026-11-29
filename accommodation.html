@@ -194,6 +194,7 @@
 </footer>
 <dialog class="bk-modal" id="booking-modal" aria-labelledby="bk-title">
   <form id="booking-steps" novalidate>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <header class="bk-head">
       <div>
         <p class="bk-eyebrow">Book <span data-unit-name>Unit</span> · <span data-unit-rate></span> / night</p>
@@ -228,6 +229,11 @@
           <label for="bk-phone">Phone Number <abbr title="required">*</abbr></label>
           <input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+254 7XX XXX XXX" aria-describedby="bk-phone-err">
           <p class="bk-err" id="bk-phone-err" data-error-for="phone" aria-live="polite"></p>
+        </div>
+        <div class="bk-field">
+          <label for="bk-email">Email <span class="bk-optional">(optional)</span></label>
+          <input id="bk-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="bk-email-err">
+          <p class="bk-err" id="bk-email-err" data-error-for="email" aria-live="polite"></p>
         </div>
         <div class="bk-field">
           <label for="bk-in">Check-in <abbr title="required">*</abbr></label>
@@ -279,15 +285,16 @@
         <p class="bk-review-intro">Check the details below, then reserve.</p>
         <dl class="bk-review"></dl>
         <div class="bk-review-total"><span>Total Amount</span><strong data-review-total></strong></div>
+        <p class="bk-err" data-send-error aria-live="assertive"></p>
       </section>
 
       <!-- DONE -->
       <section class="bk-step bk-done" hidden aria-live="polite">
         <div class="bk-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h3>Reservation confirmed</h3>
+        <h3>Booking request sent</h3>
         <p class="bk-done-ref">Reference <strong data-done-ref></strong></p>
         <p data-done-text></p>
-        <p class="bk-err" data-done-warning hidden>This browser couldn't save the reservation. Please note the reference above.</p>
+        <p class="bk-err" data-done-warning hidden>Please keep the reference above in case you need to contact us.</p>
         <button class="bk-btn bk-btn--primary bk-done-close" type="button" data-close>Done</button>
       </section>
     </div>
