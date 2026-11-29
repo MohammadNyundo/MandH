@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var GA4_ID = "G-M68KKVGNR7";
-  var CLARITY_ID = "";
+  var CLARITY_ID = "zla5dx4qth";
 
   if (!/(^|\.)mandhboutiquehotel\.com$/.test(location.hostname)) return;
 
