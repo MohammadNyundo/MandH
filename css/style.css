@@ -1530,6 +1530,12 @@ main { padding-top: var(--header-h); }
   padding: 1.4rem 1.6rem 1.5rem; background: #fff; border-radius: .9rem;
   border: 1px solid rgba(14,36,66,.08); box-shadow: 0 6px 20px rgba(14,36,66,.06);
 }
+.guide-place-img {
+  display: block; width: calc(100% + 3.2rem); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  margin: -1.4rem -1.6rem 1.2rem; border-radius: .9rem .9rem 0 0;
+}
+.guide-text .guide-place p.guide-credit { margin-top: .9rem; font-size: clamp(12px, .78rem, 14px); line-height: 1.5; color: rgba(14,36,66,.5); }
+.guide-text .guide-place p.guide-credit a { color: inherit; }
 .guide-place h3 {
   margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 1.45rem, 26px);
   letter-spacing: 0; text-transform: none; color: var(--navy); display: block;
@@ -1545,5 +1551,6 @@ main { padding-top: var(--header-h); }
   .guide-text h2 { margin-top: 2.5rem; }
   .guide-card { padding: .3rem 1.1rem .8rem; }
   .guide-place { padding: 1.2rem 1.2rem 1.3rem; }
+  .guide-place-img { width: calc(100% + 2.4rem); margin: -1.2rem -1.2rem 1rem; }
   .guide-table th, .guide-table td { padding-right: .6rem; }
 }
