@@ -203,6 +203,7 @@
       ["Check-in", niceDate(f.checkIn.value)],
       ["Check-out", niceDate(f.checkOut.value)],
       ["Nights", n],
+      ["Heard about us", f.heard.value || "—"],
       ["Payment", f.payment.value + (f.reference.value.trim() ? " · " + f.reference.value.trim() : "")],
       ["Room charges", money(unit.rate) + " × " + n + " = " + money(unit.rate * n)],
       [dlg.querySelector("[data-vat-label]").textContent, money(p.vat)]
@@ -233,12 +234,22 @@
     if (focusable && s < 3) focusable.focus();
     dlg.querySelector(".bk-body").scrollTop = 0;
   }
-  nextBtn.addEventListener("click", function () { if (validate(step)) showStep(step + 1); });
+  // Funnel events for GA4: where do guests stop?
+  function track(name, params) {
+    if (window.gtag) window.gtag("event", name, Object.assign({ room: unit ? unit.name : "" }, params || {}));
+  }
+  function advance() {
+    if (!validate(step)) return;
+    if (step === 0) track("booking_details_done", { nights: nightsBetween(f.checkIn.value, f.checkOut.value), heard: f.heard.value || "(not set)" });
+    if (step === 1) track("booking_payment_done", { payment_method: f.payment.value });
+    showStep(step + 1);
+  }
+  nextBtn.addEventListener("click", advance);
   backBtn.addEventListener("click", function () { showStep(step - 1); });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (step < 2) { if (validate(step)) showStep(step + 1); return; }
+    if (step < 2) { advance(); return; }
     if (!validate(0) || !validate(1)) { showStep(!validate(0) ? 0 : 1); return; }
     var c = clash(f.checkIn.value, f.checkOut.value);
     if (c) { showStep(0); validate(0); return; }
@@ -250,7 +261,7 @@
       guests: +f.guests.value, checkIn: f.checkIn.value, checkOut: f.checkOut.value, nights: n,
       rate: unit.rate, subtotal: +p.subtotal.toFixed(2), vat: +p.vat.toFixed(2), total: +p.total.toFixed(2),
       vatRate: CONFIG.vatRate, vatInclusive: CONFIG.vatInclusive,
-      payment: f.payment.value, reference: f.reference.value.trim(),
+      payment: f.payment.value, reference: f.reference.value.trim(), heard: f.heard.value,
       createdAt: new Date().toISOString()
     };
 
@@ -273,6 +284,7 @@
       "Email": res.email || "(not given)",
       "Payment method": res.payment,
       "Transaction reference": res.reference || "(none)",
+      "Heard about us": res.heard || "(not given)",
       "Room charges": money(res.rate) + " x " + n + " = " + money(res.rate * n),
       "VAT": money(res.vat),
       "Total": money(res.total),
@@ -295,7 +307,7 @@
         " (" + n + (n === 1 ? " night" : " nights") + "), total " + money(res.total) + " by " + res.payment +
         ". We'll contact you on " + res.phone + " shortly to confirm your stay.";
       dlg.querySelector("[data-done-warning]").hidden = false;
-      if (window.gtag) window.gtag("event", "booking_request", { room: res.unitName, nights: n, value: res.total, currency: "USD" });
+      track("booking_request", { nights: n, value: res.total, currency: "USD", payment_method: res.payment, heard: res.heard || "(not set)" });
       showStep(3);
       dlg.querySelector(".bk-done-close").focus();
     }).catch(function () {
@@ -324,6 +336,7 @@
     f.checkOut.value = addDaysISO(start, 1);
     updateNights();
     dlg.showModal();
+    track("booking_start", { page: location.pathname });
     document.documentElement.style.overflow = "hidden";
     showStep(0);
   }

@@ -30,7 +30,9 @@
      book_click      any Book Now / Book button
      contact_click   phone, email or WhatsApp link (method = phone | email | whatsapp)
      directions_click  Google Maps directions link
-     booking_request is sent by js/booking.js when a request reaches the hotel. */
+     js/booking.js sends the booking funnel: booking_start (form opened) → booking_details_done →
+     booking_payment_done → booking_request (reached the hotel's inbox). Parameters: room, nights,
+     payment_method, heard ("How did you hear about us?"), value + currency on booking_request. */
   if (GA4_ID) {
     document.addEventListener("click", function (e) {
       var el = e.target.closest ? e.target.closest("a, button") : null;
