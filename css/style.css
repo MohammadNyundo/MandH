@@ -952,6 +952,8 @@ main { padding-top: var(--header-h); }
 .units-head { text-align: center; margin-bottom: 3.5rem; }
 .units-eyebrow { font-family: var(--dm); font-weight: 700; font-size: clamp(12px, .8rem, 14px); letter-spacing: .16em; text-transform: uppercase; color: var(--sky); }
 .units-head h1 { margin-top: .6rem; font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.5rem, 60px); line-height: 1.1; }
+.units-lede { max-width: 40rem; margin: 1.1rem auto 0; font-family: var(--dm); font-weight: 300; font-size: clamp(15px, 1.05rem, 19px); line-height: 1.7; color: rgba(236,236,236,.82); }
+.units-dated, .acc-dated { margin-top: .7rem; font-family: var(--dm); font-size: clamp(12px, .78rem, 14px); letter-spacing: .06em; opacity: .7; }
 .unit-group + .unit-group { margin-top: 4rem; }
 .unit-group h2 {
   font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2rem, 34px); margin-bottom: 1.4rem;
