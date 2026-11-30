@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.mandhboutiquehotel.com/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <image:image><image:loc>https://www.mandhboutiquehotel.com/assets/images/hero.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.mandhboutiquehotel.com/assets/images/2985c23bfe01b9428196220fec3acae5.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.mandhboutiquehotel.com/assets/images/d95a255e7ba1570403da1e9bc095d028.jpg</image:loc></image:image>
@@ -44,5 +44,15 @@
   <url>
     <loc>https://www.mandhboutiquehotel.com/gallery</loc>
     <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://www.mandhboutiquehotel.com/things-to-do-kinondo</loc>
+    <lastmod>2026-11-30</lastmod>
+    <image:image><image:loc>https://www.mandhboutiquehotel.com/assets/images/691f63b3158208d5e4cfb4bf354e788d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.mandhboutiquehotel.com/kaya-kinondo-sacred-forest</loc>
+    <lastmod>2026-11-30</lastmod>
+    <image:image><image:loc>https://www.mandhboutiquehotel.com/assets/images/f05913477ff116f89220225b3059a58d.jpg</image:loc></image:image>
   </url>
 </urlset>

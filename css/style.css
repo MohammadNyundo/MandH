@@ -1470,3 +1470,72 @@ main { padding-top: var(--header-h); }
 @media (max-width: 767px) {
   .story::before, .amenities::before, .faq::before, .about-story::before { background-size: 760px 540px; }
 }
+
+/* =========================================================
+   GUIDES (Kaya Kinondo, Things to do): the About layout (navy intro, cloud article,
+   wide photo, Book-direct footer) with question-shaped headings, an "at a glance" list,
+   a fees table and place cards. Each section stands alone for search and AI answers.
+   ========================================================= */
+.guide-byline {
+  margin-top: 1.1rem; font-family: var(--dm); font-size: clamp(12px, .8rem, 14px);
+  letter-spacing: .08em; color: rgba(236,236,236,.62);
+}
+.guide-text h2 {
+  margin: 3.25rem 0 .9rem; font-family: var(--serif); font-weight: 400;
+  font-size: clamp(25px, 2rem, 36px); line-height: 1.2; color: var(--navy); scroll-margin-top: calc(var(--header-h-sm) + 1rem);
+}
+.guide-text > h2:first-child, .guide-text .about-eyebrow + h2 { margin-top: .6rem; }
+.guide-text ul.guide-list { margin: 1rem 0 0; padding-left: 1.2rem; }
+.guide-text ul.guide-list li {
+  font-size: clamp(16px, 1.1rem, 19px); line-height: 1.75; color: rgba(14,36,66,.85); padding-left: .25rem;
+}
+.guide-text ul.guide-list li + li { margin-top: .45rem; }
+.guide-text a:not(.faq-link):not(.footer-cta-btn) { color: var(--sky-deep); }
+.guide-card {
+  margin: 1.75rem 0 0; padding: .4rem 1.75rem 1rem; background: #fff; border-radius: .9rem;
+  border: 1px solid rgba(14,36,66,.08); box-shadow: 0 6px 20px rgba(14,36,66,.06);
+}
+.guide-card .faq-acts { margin: 0; }
+.guide-card .faq-acts li:last-child { border-bottom: 0; }
+.guide-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0 0; font-size: clamp(15px, 1.02rem, 18px); }
+.guide-table caption {
+  caption-side: bottom; text-align: left; padding-top: .8rem;
+  font-size: clamp(13px, .85rem, 15px); line-height: 1.6; color: rgba(14,36,66,.6);
+}
+.guide-table th, .guide-table td {
+  text-align: left; vertical-align: top; padding: .75rem .9rem .75rem 0; border-bottom: 1px dashed rgba(14,36,66,.14);
+  line-height: 1.5; color: rgba(14,36,66,.85);
+}
+.guide-table thead th {
+  font-family: var(--dm); font-weight: 700; font-size: clamp(11px, .75rem, 13px); letter-spacing: .1em;
+  text-transform: uppercase; color: var(--sky-deep); border-bottom: 1px solid rgba(14,36,66,.18);
+}
+.guide-table td.num { font-family: var(--dm); font-weight: 700; color: var(--navy); white-space: nowrap; }
+.guide-text .guide-table + p { margin-top: 1.5rem; }
+.guide-note {
+  margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 3px solid var(--sky); background: var(--sky-mist);
+  border-radius: 0 .6rem .6rem 0;
+}
+.guide-text .guide-note p { font-size: clamp(15px, 1rem, 18px); line-height: 1.7; }
+.guide-places { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.guide-place {
+  padding: 1.4rem 1.6rem 1.5rem; background: #fff; border-radius: .9rem;
+  border: 1px solid rgba(14,36,66,.08); box-shadow: 0 6px 20px rgba(14,36,66,.06);
+}
+.guide-place h3 {
+  margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 1.45rem, 26px);
+  letter-spacing: 0; text-transform: none; color: var(--navy); display: block;
+}
+.guide-place h3::after { content: none; }
+.guide-place .guide-meta {
+  margin-top: .35rem; font-family: var(--dm); font-weight: 700; font-size: clamp(11px, .75rem, 13px);
+  letter-spacing: .1em; text-transform: uppercase; color: var(--sky-deep);
+}
+.guide-text .guide-place p { margin-top: .7rem; font-size: clamp(15px, 1.02rem, 18px); line-height: 1.75; }
+.guide-text .guide-place p + p { margin-top: .6rem; }
+@media (max-width: 767px) {
+  .guide-text h2 { margin-top: 2.5rem; }
+  .guide-card { padding: .3rem 1.1rem .8rem; }
+  .guide-place { padding: 1.2rem 1.2rem 1.3rem; }
+  .guide-table th, .guide-table td { padding-right: .6rem; }
+}
