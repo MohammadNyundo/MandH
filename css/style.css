@@ -1527,6 +1527,7 @@ main { padding-top: var(--header-h); }
 .guide-table tr.total th, .guide-table tr.total td { border-top: 2px solid rgba(14,36,66,.35); border-bottom: 0; font-weight: 700; color: var(--navy); }
 .guide-compare th[scope="row"] { width: 22%; }
 .guide-compare tbody td:nth-child(2) { color: var(--navy); font-weight: 600; }
+.guide-short { margin-top: 1.25rem; margin-bottom: .5rem; border-color: rgba(47,116,192,.3); }
 .guide-note {
   margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 3px solid var(--sky); background: var(--sky-mist);
   border-radius: 0 .6rem .6rem 0;
