@@ -10,6 +10,24 @@
   var HOTEL_EMAIL = "mandhboutiquehotel@gmail.com";
 
   /* Home hero video: started by a small inline script right after the <video> in index.html. */
+    /* ---------- Home hero: headline drifts up and fades as you scroll (fallback for
+     browsers without CSS scroll-driven animations) ---------- */
+    /* ---------- Home hero: headline drifts up and fades as you scroll ---------- */
+  var heroCopy = document.querySelector(".hero-copy");
+  if (heroCopy && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var heroTicking = false;
+    var heroFade = function () {
+      var p = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.55), 0), 1);
+      heroCopy.style.opacity = 1 - p;
+      heroCopy.style.translate = "0 " + (-60 * p) + "px";
+      heroCopy.style.filter = p > 0.01 ? "blur(" + (4 * p).toFixed(2) + "px)" : "";
+      heroTicking = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (!heroTicking) { heroTicking = true; requestAnimationFrame(heroFade); }
+    }, { passive: true });
+    heroFade();
+  }
 
   /* ---------- Mobile navigation ---------- */
   var header = document.querySelector(".site-header");
